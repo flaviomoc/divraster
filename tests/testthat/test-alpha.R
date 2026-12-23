@@ -36,3 +36,33 @@ test_that("function spat.alpha works", {
   expect_equal(dim(traits), c(10, 2))
   expect_equal(terra::minmax(alpha.td)[1], 2)
 })
+
+test_that("spat.alpha works in parallel for TD, FD, and PD", {
+  skip_if_not_installed("terra")
+  skip_if_not_installed("ape")
+  skip_if_not_installed("BAT")
+
+  bin1 <- terra::rast(system.file("extdata", "ref.tif", package = "divraster"))
+  traits <- read.csv(system.file("extdata", "traits.csv", package = "divraster"), row.names = 1)
+  tree <- ape::read.tree(system.file("extdata", "tree.tre", package = "divraster"))
+
+  bin1.na <- bin1
+  bin1.na[, 1:7] <- NA
+
+  alpha.td <- spat.alpha(bin1)
+  alpha.td.par <- spat.alpha(bin1, cores = 2)
+  expect_equal(terra::values(alpha.td.par), terra::values(alpha.td))
+
+  alpha.na <- spat.alpha(bin1.na)
+  alpha.na.par <- spat.alpha(bin1.na, cores = 2)
+  expect_equal(terra::values(alpha.na.par), terra::values(alpha.na))
+  expect_true(all(is.na(terra::values(alpha.na.par)[1:7])))
+
+  alpha.fd <- spat.alpha(bin1, traits)
+  alpha.fd.par <- spat.alpha(bin1, traits, cores = 2)
+  expect_equal(terra::values(alpha.fd.par), terra::values(alpha.fd))
+
+  alpha.pd <- spat.alpha(bin1, tree)
+  alpha.pd.par <- spat.alpha(bin1, tree, cores = 2)
+  expect_equal(terra::values(alpha.pd.par), terra::values(alpha.pd))
+})

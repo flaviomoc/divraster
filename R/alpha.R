@@ -17,6 +17,9 @@ spat.alpha.vec <- function(x, tree, resu, ...) {
     resu[] <- 0
   } else {
     x[is.na(x)] <- 0
+    if (!is.matrix(x) && !is.data.frame(x)) {
+      x <- matrix(x, nrow = 1, dimnames = list(NULL, names(x)))
+    }
     resu <- BAT::alpha(x, tree)
   }
   return(resu)
